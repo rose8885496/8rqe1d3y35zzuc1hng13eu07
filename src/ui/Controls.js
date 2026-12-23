@@ -10,20 +10,24 @@ import {
   exitFullscreen,
 } from './MobileLandscape.js';
 
-const GREETING_STORAGE_KEY = 'galaxy_tree_greeting';
-const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing';
-const DEFAULT_GREETING = 'Merry Christmas';
+const GREETING_STORAGE_KEY = 'galaxy_tree_greeting_custom_v1';
+const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing_custom_v1';
+const DEFAULT_GREETING = '平安夜快乐';
 
 const DEFAULT_BLESSING = {
-  to: 'TO: 亲爱的你',
+  to: '给你的星河',
   lines: [
-    '圣诞快乐！',
-    '但愿这个冬天，爱与好运同在，',
-    '在无法预料的未来里，',
-    '我们平安就好。',
-    '祝眉目舒展，顺问冬安。',
+    '这段时间有委屈，也有开心。',
+    '谢谢你还在我身边。',
+    '树会亮，雪会落，我会一直在，平安夜快乐，我的贝贝',
   ],
+  sender: '阿信',
+  fireworkText: '我会一直在，我爱你',
 };
+const PRESET_PHOTOS = Array.from({ length: 25 }, (_, i) => ({
+  id: `preset-${String(i + 1).padStart(2, '0')}`,
+  dataUrl: `./photos/${String(i + 1).padStart(2, '0')}.jpg`,
+}));
 
 export class Controls {
   constructor({ experience, handController, photoStore, sharedTree, sound = null, onOpeningPlaybackChange }) {
@@ -136,7 +140,9 @@ export class Controls {
       }
       this.refreshPhotoUI();
     } else {
-      this.storedPhotosReady = this._loadStoredPhotos();
+      for (const photo of PRESET_PHOTOS) this.experience.photoWall.addPhoto(photo);
+      this.refreshPhotoUI();
+      this.storedPhotosReady = Promise.resolve();
       new TreeShareDialog(() => ({
         greeting: this.savedGreeting,
         blessing: this.blessing,
@@ -162,15 +168,15 @@ export class Controls {
           return {
             to,
             lines,
-            sender: typeof parsed.sender === 'string' ? parsed.sender : '',
-            fireworkText: typeof parsed.fireworkText === 'string' ? parsed.fireworkText : '',
+            sender: typeof parsed.sender === 'string' && parsed.sender ? parsed.sender : DEFAULT_BLESSING.sender,
+            fireworkText: typeof parsed.fireworkText === 'string' && parsed.fireworkText ? parsed.fireworkText : DEFAULT_BLESSING.fireworkText,
           };
         }
       }
     } catch {
       // 忽略损坏的本地缓存
     }
-    return { to: DEFAULT_BLESSING.to, lines: [...DEFAULT_BLESSING.lines] };
+    return { ...DEFAULT_BLESSING, lines: [...DEFAULT_BLESSING.lines] };
   }
 
   _hasCustomBlessing() {
@@ -179,7 +185,7 @@ export class Controls {
     const recipient = to.trim();
     const message = lines.map(line => line.trim()).filter(Boolean).join('\n');
     return Boolean(
-      sender?.trim() || fireworkText?.trim() ||
+      (sender?.trim() && sender.trim() !== DEFAULT_BLESSING.sender) || (fireworkText?.trim() && fireworkText.trim() !== DEFAULT_BLESSING.fireworkText) ||
       (greeting && greeting !== DEFAULT_GREETING) ||
       (recipient && recipient !== DEFAULT_BLESSING.to) ||
       (message && message !== DEFAULT_BLESSING.lines.join('\n'))
@@ -882,8 +888,8 @@ export class Controls {
     this.btnBlessingReset?.addEventListener('click', () => {
       this.inputBlessingTo.value = DEFAULT_BLESSING.to;
       this.inputBlessingBody.value = DEFAULT_BLESSING.lines.join('\n');
-      this.inputBlessingSender.value = '';
-      this.inputBlessingFirework.value = '';
+      this.inputBlessingSender.value = DEFAULT_BLESSING.sender;
+      this.inputBlessingFirework.value = DEFAULT_BLESSING.fireworkText;
     });
     this.btnBlessingSave?.addEventListener('click', () => {
       const to = this.inputBlessingTo.value.trim();
