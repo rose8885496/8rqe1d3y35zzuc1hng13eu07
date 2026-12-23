@@ -10,19 +10,19 @@ import {
   exitFullscreen,
 } from './MobileLandscape.js';
 
-const GREETING_STORAGE_KEY = 'galaxy_tree_greeting_custom_v1';
-const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing_custom_v1';
-const DEFAULT_GREETING = '平安夜快乐';
+const GREETING_STORAGE_KEY = 'galaxy_tree_greeting_custom_v3';
+const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing_custom_v3';
+const DEFAULT_GREETING = '🎄亲爱的贝贝，平安夜快乐🩷';
 
 const DEFAULT_BLESSING = {
-  to: '给你的星河',
+  to: '给你的圣诞树～🎄🫶',
   lines: [
-    '这段时间有委屈，也有开心。',
-    '谢谢你还在我身边。',
-    '树会亮，雪会落，我会一直在，平安夜快乐，我的贝贝',
+    '这段时间有委屈，也有开心💓',
+    '谢谢你还在我身边✨',
+    '树会亮，雪会落，我会一直在，平安夜快乐，我的贝贝💗',
   ],
-  sender: '阿信',
-  fireworkText: '我会一直在，我爱你',
+  sender: '',
+  fireworkText: '我会一直在，我爱你💖',
 };
 const PRESET_PHOTOS = Array.from({ length: 25 }, (_, i) => ({
   id: `preset-${String(i + 1).padStart(2, '0')}`,
